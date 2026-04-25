@@ -1,0 +1,87 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 320px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13px;
+}
+
+.screen { padding: 16px; }
+.hidden { display: none !important; }
+
+.header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.logo {
+  width: 30px; height: 30px; background: #f97316;
+  border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0;
+}
+h1 { font-size: 15px; font-weight: 700; }
+
+.btn {
+  border: none; border-radius: 8px; cursor: pointer;
+  font-size: 13px; font-weight: 600; padding: 10px 14px;
+  transition: background 0.15s; text-align: center;
+}
+.btn-primary { background: #f97316; color: #fff; }
+.btn-primary:hover { background: #ea6c0a; }
+.btn-seller { background: #1d4ed8; color: #fff; }
+.btn-seller:hover { background: #1e40af; }
+.btn-ghost { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+.btn-ghost:hover { color: #f8fafc; }
+.btn-full { width: 100%; }
+.btn-row { margin-top: 8px; }
+
+.info-box { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 12px; color: #94a3b8; font-size: 12px; }
+.warning { background: #422006; border: 1px solid #7c2d12; border-radius: 8px; padding: 10px; color: #fdba74; font-size: 12px; margin-bottom: 8px; line-height: 1.5; }
+.error { color: #f87171; font-size: 12px; margin-top: 8px; }
+
+.product-box {
+  background: #1e293b; border: 1px solid #334155;
+  border-radius: 10px; padding: 12px; margin-bottom: 4px;
+}
+.product-name { font-weight: 600; font-size: 12px; line-height: 1.4; margin-bottom: 6px; color: #f1f5f9; }
+.product-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.product-meta span { font-size: 11px; color: #94a3b8; }
+.seller-row { display: flex; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid #334155; }
+.seller-label { font-size: 11px; color: #64748b; }
+.seller-name { font-size: 12px; font-weight: 600; color: #f97316; }
+
+.loading { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 16px; color: #94a3b8; }
+.spinner { width: 28px; height: 28px; border: 3px solid #334155; border-top-color: #f97316; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Satıcı sonuç */
+.section-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+.info-label { display: block; font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; padding-left: 2px; }
+.info-row { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; }
+.info-value { font-size: 12px; color: #e2e8f0; line-height: 1.5; }
+.info-value.small { font-size: 11px; }
+.mono { font-family: monospace; letter-spacing: 0.05em; }
+
+.phone-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #0f2744; border: 1px solid #1e40af;
+  border-radius: 8px; padding: 8px 12px; margin-bottom: 5px;
+}
+.phone-number { font-family: monospace; font-size: 14px; font-weight: 700; color: #60a5fa; letter-spacing: 0.05em; }
+.phone-copy { background: #1e40af; border: none; color: #bfdbfe; cursor: pointer; font-size: 11px; padding: 4px 10px; border-radius: 5px; }
+.phone-copy:hover { background: #1d4ed8; color: #fff; }
+
+/* Analiz sonucu */
+.rec-box { border-radius: 10px; padding: 12px; margin-bottom: 10px; border: 1px solid transparent; }
+.rec-buy   { background: #052e16; border-color: #166534; }
+.rec-watch { background: #1c1400; border-color: #713f12; }
+.rec-avoid { background: #1f0d0d; border-color: #7f1d1d; }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+.badge-buy   { background: #16a34a; color: #fff; }
+.badge-watch { background: #ca8a04; color: #fff; }
+.badge-avoid { background: #dc2626; color: #fff; }
+.summary { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+.metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 10px; }
+.metric { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 8px; text-align: center; }
+.metric-label { display: block; font-size: 10px; color: #64748b; margin-bottom: 4px; }
+.metric-value { display: block; font-size: 13px; font-weight: 700; }

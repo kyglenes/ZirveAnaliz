@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>ZirveAnaliz</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- Ana ekran (direkt açılır) -->
+    <div id="screen-main" class="screen">
+      <div class="header">
+        <div class="logo">Z</div>
+        <h1>ZirveAnaliz</h1>
+      </div>
+
+      <div id="not-trendyol" class="info-box hidden">
+        <p>Trendyol ürün sayfasına git ve uzantıyı tekrar aç.</p>
+      </div>
+
+      <div id="trendyol-ready" class="hidden">
+        <div id="product-preview" class="product-box">
+          <p id="product-name" class="product-name">Yükleniyor...</p>
+          <div class="product-meta">
+            <span id="product-price"></span>
+            <span id="product-rating"></span>
+            <span id="product-reviews"></span>
+          </div>
+          <div class="seller-row">
+            <span class="seller-label">Satıcı:</span>
+            <span id="product-seller" class="seller-name"></span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-seller" class="btn btn-seller btn-full">
+            📋 Satıcı Bilgisi Al
+          </button>
+        </div>
+        <div class="btn-row" style="margin-top:6px">
+          <button id="btn-analyze" class="btn btn-primary btn-full">
+            🤖 Ürün Analiz Et
+          </button>
+        </div>
+      </div>
+
+      <!-- Yükleniyor -->
+      <div id="screen-loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p id="loading-text">Bilgi alınıyor...</p>
+      </div>
+
+      <!-- Satıcı bilgisi sonucu -->
+      <div id="screen-seller" class="hidden">
+        <h3 class="section-title">Satıcı Bilgileri</h3>
+
+        <div id="seller-phones-box" class="hidden">
+          <p class="info-label">📞 Telefon</p>
+          <div id="seller-phones"></div>
+        </div>
+
+        <div id="seller-title-box" class="info-row hidden">
+          <span class="info-label">Ünvan</span>
+          <span id="seller-title" class="info-value"></span>
+        </div>
+        <div id="seller-tax-box" class="info-row hidden">
+          <span class="info-label">Vergi No</span>
+          <span id="seller-tax" class="info-value mono"></span>
+        </div>
+        <div id="seller-mersis-box" class="info-row hidden">
+          <span class="info-label">MERSIS</span>
+          <span id="seller-mersis" class="info-value mono"></span>
+        </div>
+        <div id="seller-address-box" class="info-row hidden">
+          <span class="info-label">Adres</span>
+          <span id="seller-address" class="info-value small"></span>
+        </div>
+
+        <div id="no-seller-data" class="warning hidden">
+          Telefon bulunamadı. "Şimdi Al" butonuna tıkla, sözleşmeler yüklensin, tekrar dene.
+        </div>
+
+        <button id="btn-copy-all" class="btn btn-primary btn-full">Tümünü Kopyala</button>
+        <button id="btn-seller-back" class="btn btn-ghost btn-full">← Geri</button>
+      </div>
+
+      <!-- Analiz sonucu -->
+      <div id="screen-result" class="hidden">
+        <div id="recommendation-box" class="rec-box">
+          <span id="rec-badge" class="badge"></span>
+          <p id="rec-summary" class="summary"></p>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-label">Memnuniyet</span>
+            <span id="metric-sentiment" class="metric-value"></span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">İade Riski</span>
+            <span id="metric-return" class="metric-value"></span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Ürün Yaşı</span>
+            <span id="metric-age" class="metric-value"></span>
+          </div>
+        </div>
+        <button id="btn-new" class="btn btn-ghost btn-full">← Geri</button>
+      </div>
+
+      <p id="main-error" class="error hidden"></p>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

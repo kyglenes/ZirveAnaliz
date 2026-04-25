@@ -1,0 +1,56 @@
+{
+  "product": {
+    "name": [
+      "h1.pr-new-br span",
+      ".prdct-desc-cntnr-ttl h1",
+      "h1[class*='product-name']",
+      ".product-name"
+    ],
+    "price": [
+      ".prc-box-dscntd",
+      ".prc-box-sllng",
+      "span[class*='discounted-price']",
+      ".product-price-container .prc-slg"
+    ],
+    "originalPrice": [
+      ".prc-box-orgnl",
+      "span[class*='original-price']"
+    ],
+    "rating": [
+      ".pr-in-w .rnr-sm-cntr span",
+      ".pr-in-w span[class*='point']",
+      "[class*='star-w'] span"
+    ],
+    "reviewCount": [
+      ".pr-in-w .rv-count",
+      "a[class*='review-count']",
+      "[class*='review-count']"
+    ],
+    "seller": [
+      ".seller-name-text",
+      "a[class*='merchant-text']",
+      ".merchant-name"
+    ]
+  },
+  "reviews": {
+    "container": [
+      ".comment-container",
+      ".pr-rnr-com",
+      "[class*='comment-item']"
+    ],
+    "text": [
+      ".comment-text p",
+      ".pr-rnr-com-tx",
+      "[class*='comment-text']"
+    ],
+    "rating": [
+      ".comment-rating span[class*='full']",
+      ".pr-rnr-com-rv span[class*='full']"
+    ],
+    "date": [
+      ".comment-date",
+      ".pr-rnr-com-dt",
+      "[class*='comment-date']"
+    ]
+  }
+}
