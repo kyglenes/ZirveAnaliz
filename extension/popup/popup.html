@@ -3,114 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <title>ZirveAnaliz</title>
-  <link rel="stylesheet" href="popup.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 260px; background: #0f172a; color: #f8fafc; font-family: sans-serif; font-size: 13px; padding: 12px; padding-bottom: 24px; }
+    .header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .logo { width: 26px; height: 26px; background: #f97316; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+    .btn { display: block; width: 100%; border: none; border-radius: 8px; padding: 10px; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 7px; }
+    .blue   { background: #1d4ed8; color: #fff; }
+    .orange { background: #ea580c; color: #fff; }
+    .gray   { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+    .hidden { display: none !important; }
+    .loading { color: #94a3b8; font-size: 12px; padding: 6px 0; text-align: center; }
+    .field { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 9px 11px; margin-bottom: 6px; }
+    .lbl { font-size: 10px; color: #64748b; text-transform: uppercase; margin-bottom: 3px; }
+    .val { font-size: 12px; color: #e2e8f0; }
+    .mono { font-family: monospace; }
+    .phone-row { display: flex; align-items: center; justify-content: space-between; }
+    .phone-num { font-family: monospace; font-size: 15px; font-weight: 700; color: #60a5fa; }
+    .copy-btn { background: #1e40af; border: none; color: #bfdbfe; font-size: 11px; padding: 3px 9px; border-radius: 5px; cursor: pointer; }
+    .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 8px; }
+    .stat { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 9px 4px; text-align: center; }
+    .big { font-size: 16px; font-weight: 700; }
+    .sub { font-size: 10px; color: #64748b; margin-top: 3px; }
+    .warn { background: #422006; border: 1px solid #7c2d12; border-radius: 8px; padding: 9px; color: #fdba74; font-size: 12px; margin-bottom: 6px; }
+  </style>
 </head>
 <body>
-  <div id="app">
 
-    <!-- Ana ekran (direkt açılır) -->
-    <div id="screen-main" class="screen">
-      <div class="header">
-        <div class="logo">Z</div>
-        <h1>ZirveAnaliz</h1>
-      </div>
-
-      <div id="not-trendyol" class="info-box hidden">
-        <p>Trendyol ürün sayfasına git ve uzantıyı tekrar aç.</p>
-      </div>
-
-      <div id="trendyol-ready" class="hidden">
-        <div id="product-preview" class="product-box">
-          <p id="product-name" class="product-name">Yükleniyor...</p>
-          <div class="product-meta">
-            <span id="product-price"></span>
-            <span id="product-rating"></span>
-            <span id="product-reviews"></span>
-          </div>
-          <div class="seller-row">
-            <span class="seller-label">Satıcı:</span>
-            <span id="product-seller" class="seller-name"></span>
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button id="btn-seller" class="btn btn-seller btn-full">
-            📋 Satıcı Bilgisi Al
-          </button>
-        </div>
-        <div class="btn-row" style="margin-top:6px">
-          <button id="btn-analyze" class="btn btn-primary btn-full">
-            🤖 Ürün Analiz Et
-          </button>
-        </div>
-      </div>
-
-      <!-- Yükleniyor -->
-      <div id="screen-loading" class="loading hidden">
-        <div class="spinner"></div>
-        <p id="loading-text">Bilgi alınıyor...</p>
-      </div>
-
-      <!-- Satıcı bilgisi sonucu -->
-      <div id="screen-seller" class="hidden">
-        <h3 class="section-title">Satıcı Bilgileri</h3>
-
-        <div id="seller-phones-box" class="hidden">
-          <p class="info-label">📞 Telefon</p>
-          <div id="seller-phones"></div>
-        </div>
-
-        <div id="seller-title-box" class="info-row hidden">
-          <span class="info-label">Ünvan</span>
-          <span id="seller-title" class="info-value"></span>
-        </div>
-        <div id="seller-tax-box" class="info-row hidden">
-          <span class="info-label">Vergi No</span>
-          <span id="seller-tax" class="info-value mono"></span>
-        </div>
-        <div id="seller-mersis-box" class="info-row hidden">
-          <span class="info-label">MERSIS</span>
-          <span id="seller-mersis" class="info-value mono"></span>
-        </div>
-        <div id="seller-address-box" class="info-row hidden">
-          <span class="info-label">Adres</span>
-          <span id="seller-address" class="info-value small"></span>
-        </div>
-
-        <div id="no-seller-data" class="warning hidden">
-          Telefon bulunamadı. "Şimdi Al" butonuna tıkla, sözleşmeler yüklensin, tekrar dene.
-        </div>
-
-        <button id="btn-copy-all" class="btn btn-primary btn-full">Tümünü Kopyala</button>
-        <button id="btn-seller-back" class="btn btn-ghost btn-full">← Geri</button>
-      </div>
-
-      <!-- Analiz sonucu -->
-      <div id="screen-result" class="hidden">
-        <div id="recommendation-box" class="rec-box">
-          <span id="rec-badge" class="badge"></span>
-          <p id="rec-summary" class="summary"></p>
-        </div>
-        <div class="metrics">
-          <div class="metric">
-            <span class="metric-label">Memnuniyet</span>
-            <span id="metric-sentiment" class="metric-value"></span>
-          </div>
-          <div class="metric">
-            <span class="metric-label">İade Riski</span>
-            <span id="metric-return" class="metric-value"></span>
-          </div>
-          <div class="metric">
-            <span class="metric-label">Ürün Yaşı</span>
-            <span id="metric-age" class="metric-value"></span>
-          </div>
-        </div>
-        <button id="btn-new" class="btn btn-ghost btn-full">← Geri</button>
-      </div>
-
-      <p id="main-error" class="error hidden"></p>
-    </div>
+  <div class="header">
+    <div class="logo">Z</div>
+    <strong>ZirveAnaliz</strong>
   </div>
-  <script src="popup.js"></script>
+
+  <!-- Ana -->
+  <div id="s-home">
+    <button class="btn orange" id="btn-analyze" style="font-size:14px;padding:14px;">TIKLA: Ürün Bilgileri</button>
+    <button class="btn blue"   id="btn-seller">📋 Satıcı Bilgisi Al</button>
+  </div>
+
+  <!-- Satıcı -->
+  <div id="s-seller" class="hidden">
+    <div id="sel-loading" class="loading">⏳ Bilgi alınıyor...</div>
+    <div id="sel-body" class="hidden">
+      <div id="f-phone" class="field hidden">
+        <div class="lbl">📞 Telefon</div>
+        <div class="phone-row">
+          <span id="v-phone" class="phone-num"></span>
+          <button class="copy-btn" id="cp-phone">Kopyala</button>
+        </div>
+      </div>
+      <div id="f-title" class="field hidden"><div class="lbl">Ünvan</div><div id="v-title" class="val"></div></div>
+      <div id="f-tax" class="field hidden"><div class="lbl">Vergi No</div><div id="v-tax" class="val mono"></div></div>
+      <div id="f-mersis" class="field hidden"><div class="lbl">MERSIS</div><div id="v-mersis" class="val mono"></div></div>
+      <div id="f-address" class="field hidden"><div class="lbl">Adres</div><div id="v-address" class="val" style="font-size:11px"></div></div>
+      <div id="f-warn" class="warn hidden">Bilgi bulunamadı.</div>
+    </div>
+    <button class="btn gray" id="back-seller">← Geri</button>
+  </div>
+
+  <!-- Analiz -->
+  <div id="s-analyze" class="hidden">
+    <div id="ana-loading" class="loading">⏳ Okunuyor...</div>
+    <div id="ana-body" class="hidden">
+      <div class="stats">
+        <div class="stat"><div id="v-stars" style="color:#fbbf24;font-size:12px"></div><div id="v-rating" class="big"></div><div class="sub">Puan</div></div>
+        <div class="stat"><div id="v-reviews" class="big" style="color:#f97316"></div><div class="sub">Değerlendirme</div></div>
+        <div class="stat"><div id="v-price" class="big" style="color:#34d399;font-size:13px"></div><div class="sub">Fiyat</div></div>
+      </div>
+      <div class="field"><div class="lbl">Satıcı</div><div id="v-seller" class="val" style="color:#f97316;font-weight:600"></div></div>
+    </div>
+    <button class="btn gray" id="back-analyze">← Geri</button>
+  </div>
+
+<script src="popup.js"></script>
 </body>
 </html>

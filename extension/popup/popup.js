@@ -1,124 +1,142 @@
-const $ = (id) => document.getElementById(id);
-function show(id) { $(id)?.classList.remove("hidden"); }
-function hide(id) { $(id)?.classList.add("hidden"); }
+var S = function(id){ return document.getElementById(id); };
+var show = function(id){ S(id).classList.remove("hidden"); };
+var hide = function(id){ S(id).classList.add("hidden"); };
 
-async function init() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+S("btn-seller").addEventListener("click", function() {
+  hide("s-home"); show("s-seller"); hide("sel-body"); show("sel-loading");
+  ["f-phone","f-title","f-tax","f-mersis","f-address","f-warn"].forEach(hide);
 
-  if (!tab?.url?.includes("trendyol.com")) {
-    show("not-trendyol");
-    hide("trendyol-ready");
-    return;
-  }
+  chrome.tabs.query({active:true,currentWindow:true}, function(tabs) {
+    chrome.runtime.sendMessage({type:"FETCH_SELLER_AUTO", productUrl: tabs[0].url}, function(res) {
+      hide("sel-loading"); show("sel-body");
+      var d = (res && res.data) ? res.data : {};
 
-  hide("not-trendyol");
-  show("trendyol-ready");
-
-  chrome.tabs.sendMessage(tab.id, { type: "SCRAPE_PRODUCT" }, (response) => {
-    if (!response?.success || !response.data) return;
-    const d = response.data;
-    $("product-name").textContent = d.name;
-    $("product-price").textContent = d.price ? `₺${d.price.toLocaleString("tr-TR")}` : "";
-    $("product-rating").textContent = d.rating ? `★ ${d.rating}` : "";
-    $("product-reviews").textContent = d.reviewCount ? `${d.reviewCount} yorum` : "";
-    $("product-seller").textContent = d.seller || "Bilinmiyor";
-
-    if (!d.reviews || d.reviews.length === 0) {
-      $("btn-analyze").disabled = true;
-      $("btn-analyze").style.opacity = "0.5";
-    }
-  });
-}
-
-// Satıcı bilgisi al — arka planda otomatik
-$("btn-seller").addEventListener("click", async () => {
-  hide("main-error");
-  hide("trendyol-ready");
-  $("loading-text").textContent = "Satıcı bilgisi alınıyor...";
-  show("screen-loading");
-
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-
-  chrome.runtime.sendMessage({ type: "FETCH_SELLER_AUTO", productUrl: tab.url }, (result) => {
-    hide("screen-loading");
-    show("screen-seller");
-    showSellerData(result?.data || {});
-  });
-});
-
-function showSellerData(data) {
-  const phone = data.phone;
-  const phonesEl = $("seller-phones");
-  phonesEl.innerHTML = "";
-
-  if (phone) {
-    const div = document.createElement("div");
-    div.className = "phone-item";
-    div.innerHTML = `
-      <span class="phone-number">${phone}</span>
-      <button class="phone-copy" data-phone="${phone}">Kopyala</button>
-    `;
-    phonesEl.appendChild(div);
-    show("seller-phones-box");
-    hide("no-seller-data");
-  } else {
-    hide("seller-phones-box");
-    show("no-seller-data");
-  }
-
-  if (data.sellerTitle) { $("seller-title").textContent = data.sellerTitle; show("seller-title-box"); }
-  else hide("seller-title-box");
-
-  if (data.taxNo) { $("seller-tax").textContent = data.taxNo; show("seller-tax-box"); }
-  else hide("seller-tax-box");
-
-  if (data.mersisNo) { $("seller-mersis").textContent = data.mersisNo; show("seller-mersis-box"); }
-  else hide("seller-mersis-box");
-
-  if (data.address) { $("seller-address").textContent = data.address; show("seller-address-box"); }
-  else hide("seller-address-box");
-
-  document.querySelectorAll(".phone-copy").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      navigator.clipboard.writeText(btn.dataset.phone);
-      btn.textContent = "✓ Kopyalandı";
-      setTimeout(() => { btn.textContent = "Kopyala"; }, 1500);
+      if (d.phone) {
+        S("v-phone").textContent = d.phone; show("f-phone");
+        S("cp-phone").onclick = function() {
+          navigator.clipboard.writeText(d.phone);
+          S("cp-phone").textContent = "✓";
+          setTimeout(function(){ S("cp-phone").textContent = "Kopyala"; }, 1400);
+        };
+      }
+      if (d.sellerTitle) { S("v-title").textContent = d.sellerTitle; show("f-title"); }
+      if (d.taxNo)       { S("v-tax").textContent = d.taxNo;         show("f-tax"); }
+      if (d.mersisNo)    { S("v-mersis").textContent = d.mersisNo;   show("f-mersis"); }
+      if (d.address)     { S("v-address").textContent = d.address;   show("f-address"); }
+      if (!d.phone && !d.sellerTitle) show("f-warn");
     });
   });
-}
-
-$("btn-copy-all").addEventListener("click", () => {
-  const lines = [];
-  const phoneEl = document.querySelector(".phone-number");
-  if (phoneEl) lines.push("Telefon: " + phoneEl.textContent);
-  const title   = $("seller-title")?.textContent;
-  const tax     = $("seller-tax")?.textContent;
-  const mersis  = $("seller-mersis")?.textContent;
-  const address = $("seller-address")?.textContent;
-  if (title)   lines.push("Ünvan: " + title);
-  if (tax)     lines.push("Vergi No: " + tax);
-  if (mersis)  lines.push("MERSIS: " + mersis);
-  if (address) lines.push("Adres: " + address);
-  navigator.clipboard.writeText(lines.join("\n"));
-  $("btn-copy-all").textContent = "✓ Kopyalandı!";
-  setTimeout(() => { $("btn-copy-all").textContent = "Tümünü Kopyala"; }, 1500);
 });
 
-$("btn-seller-back").addEventListener("click", () => {
-  hide("screen-seller");
-  ["seller-phones-box","seller-title-box","seller-tax-box","seller-mersis-box","seller-address-box","no-seller-data"].forEach(hide);
-  show("trendyol-ready");
+S("btn-analyze").addEventListener("click", function() {
+  hide("s-home"); show("s-analyze"); hide("ana-body"); show("ana-loading");
+
+  chrome.tabs.query({active:true,currentWindow:true}, function(tabs) {
+    chrome.scripting.executeScript({
+      target: {tabId: tabs[0].id},
+      func: async function() {
+        // 1. Yorumlar bölümüne scroll (lazy-load tetikle)
+        var origY = window.scrollY;
+        var revHeader = Array.from(document.querySelectorAll("h2, h3, div"))
+          .find(function(el) { return /Ürün Değerlendirmeleri/i.test(el.textContent || ""); });
+        if (revHeader) revHeader.scrollIntoView({ behavior: "instant", block: "center" });
+        else window.scrollTo({ top: document.body.scrollHeight * 0.6, behavior: "instant" });
+
+        // 2. Veri görünene kadar bekle
+        await new Promise(function(resolve) {
+          var t = 0;
+          var id = setInterval(function() {
+            if (/(\d+)\s*(Yorum|Değerlendirme)/i.test(document.body.innerText) || t > 20) {
+              clearInterval(id); resolve();
+            }
+            t++;
+          }, 200);
+        });
+
+        var fullText = document.body.innerText;
+
+        // Değerlendirme sayısı: "X Değerlendirme" — Değerlendirme'yi önceliklendir
+        var reviewCount = 0;
+        var dm = fullText.match(/([\d\.]+)\s*Değerlendirme/i);
+        if (dm) reviewCount = parseInt(dm[1].replace(/\./g,""));
+        if (!reviewCount) {
+          var ym = fullText.match(/([\d\.]+)\s*Yorum/i);
+          if (ym) reviewCount = parseInt(ym[1].replace(/\./g,""));
+        }
+
+        // Rating: "Ürün Değerlendirmeleri" başlığının altındaki büyük puan (örn 4.1)
+        var rating = 0;
+        var revIdx = fullText.indexOf("Ürün Değerlendirmeleri");
+        if (revIdx >= 0) {
+          var afterRev = fullText.slice(revIdx, revIdx + 500);
+          var rm = afterRev.match(/([0-5][\.,]\d)\s/);
+          if (rm) rating = parseFloat(rm[1].replace(",","."));
+        }
+        // Fallback: en üstteki "4.7 ★" formatı
+        if (!rating) {
+          var rm2 = fullText.match(/^([0-5][\.,]\d)\s/m);
+          if (rm2) rating = parseFloat(rm2[1].replace(",","."));
+        }
+
+        // Fiyat: "Şimdi Al" butonunun yakınındaki büyük fiyat
+        var price = 0;
+        // "Şimdi Al" butonunun parent'ından geriye doğru fiyat ara
+        var allEls = document.querySelectorAll("a, button, span, div");
+        for (var i = 0; i < allEls.length; i++) {
+          if (/Şimdi Al/i.test(allEls[i].textContent || "") && allEls[i].textContent.trim().length < 12) {
+            // Üst container'da fiyat ara
+            var container = allEls[i].closest("div, section");
+            for (var j = 0; j < 5 && container; j++) {
+              var pm = (container.innerText || "").match(/([\d\.]+,\d{2})\s*TL/);
+              if (pm) { price = parseFloat(pm[1].replace(/\./g,"").replace(",",".")); break; }
+              container = container.parentElement;
+            }
+            break;
+          }
+        }
+        // Fallback: ilk büyük fiyat
+        if (!price) {
+          var els = document.querySelectorAll("[class*='price'], [class*='Price']");
+          for (var k = 0; k < els.length; k++) {
+            var t = els[k].textContent || "";
+            var pm = t.match(/([\d\.]+,\d{2})\s*TL/);
+            if (pm) {
+              var p = parseFloat(pm[1].replace(/\./g,"").replace(",","."));
+              if (p > price) price = p;
+            }
+          }
+        }
+
+        // Satıcı: "Bu ürün X tarafından" pattern'i
+        var seller = "";
+        var sm = fullText.match(/Bu ürün\s+([^\n]{2,40}?)\s+tarafından/i);
+        if (sm) seller = sm[1].trim();
+        if (!seller) {
+          var sels = [".seller-name-text", "a[class*='merchant']", ".merchant-name"];
+          for (var s = 0; s < sels.length; s++) {
+            var el = document.querySelector(sels[s]);
+            if (el && el.textContent.trim()) { seller = el.textContent.trim(); break; }
+          }
+        }
+
+        // 3. Yukarı dön
+        window.scrollTo({ top: origY, behavior: "instant" });
+
+        return { rating: rating, reviewCount: reviewCount, price: price, seller: seller || "Bilinmiyor" };
+      }
+    }, function(results) {
+      hide("ana-loading"); show("ana-body");
+      var d = (results && results[0] && results[0].result) ? results[0].result : {};
+      var r = d.rating || 0;
+      S("v-stars").textContent = "★★★★★".slice(0, Math.floor(r)) + "☆☆☆☆☆".slice(0, 5-Math.floor(r));
+      S("v-rating").textContent = r ? r.toFixed(1) : "—";
+      var rc = d.reviewCount || 0;
+      S("v-reviews").textContent = rc >= 1000 ? (rc/1000).toFixed(1)+"K" : (rc || "—");
+      S("v-price").textContent = d.price ? "₺"+d.price.toLocaleString("tr-TR") : "—";
+      S("v-seller").textContent = d.seller || "—";
+    });
+  });
 });
 
-$("btn-analyze").addEventListener("click", () => {
-  const err = $("main-error");
-  err.textContent = "Analiz için API key gerekli.";
-  err.classList.remove("hidden");
-});
-
-$("btn-new").addEventListener("click", () => {
-  hide("screen-result");
-  show("trendyol-ready");
-});
-
-init();
+S("back-seller").addEventListener("click", function(){ hide("s-seller"); show("s-home"); });
+S("back-analyze").addEventListener("click", function(){ hide("s-analyze"); show("s-home"); });
